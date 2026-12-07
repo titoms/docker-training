@@ -1,5 +1,7 @@
 # TP 2 - Conteneuriser une application Angular, Node.js et PostgreSQL
 
+https://github.com/titoms/docker-training
+
 ## Contexte
 
 Vous disposez du code source d'une application de gestion de tâches composée d'un frontend Angular, d'une API Node.js Express et d'une base de données PostgreSQL.
@@ -63,18 +65,18 @@ Créez quelques tâches depuis l'interface.
 Créez un réseau Docker nommé workshop-network.
 Démarrez un conteneur PostgreSQL nommé db avec les paramètres suivants :
 - Image : postgres:17
-- Utilisateur : admin
-- Mot de passe : admin
+- Utilisateur : postgres
+- Mot de passe : postgres
 - Base de données : workshop
 - Réseau : workshop-network
 
 Il n'est pas nécessaire de publier le port PostgreSQL sur votre machine.
 Consultez les logs pour vérifier que PostgreSQL a démarré.
 Connectez le frontend au réseau Docker.
-Recréez le conteneur API en le connectant au même réseau et en utilisant les variables suivantes :
+Recréez le conteneur API en le connectant au même réseau et en utilisant les variables d'environnement suivantes :
 
 - STORAGE=postgres
-- DATABASE_URL=postgres://admin:admin@db:5432/workshop
+- DATABASE_URL=postgres://postrges:postrges@db:5432/workshop
 
 Vérifiez que l'application fonctionne toujours.
 Créez de nouvelles tâches puis vérifiez directement dans PostgreSQL qu'elles sont enregistrées dans la base.
