@@ -76,7 +76,7 @@ Connectez le frontend au réseau Docker.
 Recréez le conteneur API en le connectant au même réseau et en utilisant les variables d'environnement suivantes :
 
 - STORAGE=postgres
-- DATABASE_URL=postgres://postrges:postrges@db:5432/workshop
+- DATABASE_URL=postgres://postgres:postgres@db:5432/workshop
 
 Vérifiez que l'application fonctionne toujours.
 Créez de nouvelles tâches puis vérifiez directement dans PostgreSQL qu'elles sont enregistrées dans la base.
