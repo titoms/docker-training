@@ -6,7 +6,6 @@ Petite application de gestion de tâches, à conteneuriser pendant la formation 
 |---|---|---|
 | `frontend/` | Angular 21 (standalone, TypeScript) | 4200 |
 | `backend/` | Node.js + Express (JavaScript) | 3000 |
-| `examples/python/` | API Flask minimale | 8000 |
 
 > Aucun Dockerfile, `.dockerignore` ni `docker-compose.yml` n'est fourni : c'est à vous de les écrire.
 
