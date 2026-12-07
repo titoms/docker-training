@@ -4,7 +4,7 @@ Petite application de gestion de tâches, à conteneuriser pendant la formation 
 
 | Dossier | Contenu | Port |
 |---|---|---|
-| `frontend/` | React + Vite (JavaScript) | 5173 |
+| `frontend/` | Angular 21 (standalone, TypeScript) | 4200 |
 | `backend/` | Node.js + Express (JavaScript) | 3000 |
 | `examples/python/` | API Flask minimale | 8000 |
 
@@ -12,7 +12,7 @@ Petite application de gestion de tâches, à conteneuriser pendant la formation 
 
 ## Prérequis
 
-Node.js ≥ 22.12 (ou 20.19+) et npm. Python 3 pour l'exemple Flask.
+Node.js ≥ 22 et npm. Python 3 pour l'exemple Flask.
 
 ## Démarrer le backend
 
@@ -32,7 +32,7 @@ Test : <http://localhost:3000/health>
 | `PORT` | `3000` | Port d'écoute (sur `0.0.0.0`) |
 | `STORAGE` | `memory` | `memory` ou `postgres` |
 | `DATABASE_URL` | - | Requis si `STORAGE=postgres` |
-| `CORS_ORIGIN` | `*` | Origine autorisée |
+| `CORS_ORIGIN` | `http://localhost:4200` | Origine autorisée |
 
 Mode PostgreSQL (jour 2) : la table `tasks` est créée automatiquement au démarrage.
 
@@ -45,19 +45,13 @@ STORAGE=postgres DATABASE_URL=postgres://user:pass@localhost:5432/tasks npm star
 ```bash
 cd frontend
 npm install
-npm run dev      # hot reload, http://localhost:5173
+npm start        # ng serve, http://localhost:4200
 ```
 
-- `npm run build` : génère `dist/`
-- `npm start` : sert le build (`vite preview`, port 5173)
+- `npm run build` : génère `dist/frontend`
+- Dans un conteneur : `npm start -- --host 0.0.0.0 --port 4200`
 
-L'URL de l'API est lue au **build/démarrage** via `VITE_API_URL` (défaut `http://localhost:3000`). Elle est utilisée par le navigateur, pas par le conteneur frontend.
-
-```bash
-VITE_API_URL=http://localhost:3000 npm run dev
-```
-
-Hot reload avec volume monté sous Windows/macOS : `CHOKIDAR_USEPOLLING=true`.
+Le navigateur appelle l'API en dur sur `http://localhost:3000/api/tasks` (`src/app/app.ts`). Aucune variable d'environnement côté frontend.
 
 ## API
 

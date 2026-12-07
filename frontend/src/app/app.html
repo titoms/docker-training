@@ -1,0 +1,31 @@
+<main class="app">
+  <h1>Mes tâches</h1>
+  <p class="subtitle">
+    @if (tasks().length === 0) {
+      Rien à faire pour le moment.
+    } @else {
+      {{ remaining() }} à faire sur {{ tasks().length }}
+    }
+  </p>
+
+  <form class="form" (ngSubmit)="add()">
+    <input name="title" [(ngModel)]="title" placeholder="Nouvelle tâche..." aria-label="Nouvelle tâche" />
+    <button type="submit">Ajouter</button>
+  </form>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <ul class="list">
+    @for (task of tasks(); track task.id) {
+      <li [class.done]="task.done">
+        <label>
+          <input type="checkbox" [checked]="task.done" (change)="toggle(task)" />
+          <span>{{ task.title }}</span>
+        </label>
+        <button class="delete" (click)="remove(task)" aria-label="Supprimer">✕</button>
+      </li>
+    }
+  </ul>
+</main>

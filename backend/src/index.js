@@ -4,7 +4,7 @@ import { createStorage } from './storage/index.js';
 
 const PORT = process.env.PORT || 3000;
 const HOST = '0.0.0.0';
-const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:4200';
 
 const storage = createStorage();
 const app = express();
