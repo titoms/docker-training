@@ -1,0 +1,169 @@
+# Docker - Aide-mémoire du jour 1
+
+Formation Docker | Commandes utiles et Dockerfile
+
+## 1. Vérifier Docker
+
+	docker --version
+	docker version
+	docker info
+	docker compose version
+	docker run --rm hello-world
+
+## 2. Images
+
+- `docker pull nginx:alpine` 			-> Télécharger une image
+- `docker images` 						-> Lister les images locales
+- `docker image inspect nginx:alpine` 	-> Inspecter une image
+- `docker history nginx:alpine` 		-> Examiner son historique de construction
+- `docker rmi IMAGE` 					-> Supprimer une référence d'image
+- `docker tag IMAGE NOUVEAU_TAG` 		-> Ajouter un tag
+
+Une image contient un système de fichiers et des métadonnées. Ses couches sont immuables. Un tag est une référence modifiable ; `latest` ne garantit pas la version la plus récente.
+
+## 3. Créer et gérer des conteneurs
+
+	docker run -d --name web -p 127.0.0.1:8080:80 nginx:alpine
+	docker ps
+	docker ps -a
+	docker stop web
+	docker start web
+	docker restart web
+	docker rm -f web
+
+- `-d` 							-> Arrière-plan
+- `-it` 						-> Terminal interactif
+- `--name` 						-> Nom du conteneur
+- `-p 8080:80` 					-> Port hôte 8080 vers port interne 80
+- `-p 127.0.0.1:8080:80` 		-> Publication limitée à la boucle locale
+- `-e CLE=valeur` 				-> Variable d'environnement
+- `--rm` 						-> Suppression automatique après arrêt
+- `--network NOM` 				-> Connexion à un réseau Docker
+- `--restart unless-stopped` 	-> Politique de redémarrage
+- `--memory=128m --cpus=0.5` 	-> Limites de ressources
+
+`run` crée et démarre un nouveau conteneur ; `start` redémarre un conteneur existant. Un conteneur s'arrête lorsque son processus principal se termine, sous réserve de sa politique de redémarrage. `stop` conserve sa couche inscriptible ; `rm` la supprime, mais ne supprime pas automatiquement les données montées dans un volume.
+
+## 4. Inspection et dépannage
+
+	docker logs web
+	docker logs -f web
+	docker logs --tail 20 web
+	docker inspect web
+	docker inspect --format "{{.State.Status}}" web
+	docker stats --no-stream
+	docker top web
+	docker port web
+	docker diff web
+	docker exec -it web sh
+	docker cp index.html web:/usr/share/nginx/html/index.html
+
+Dans le shell du conteneur : `pwd`, `ls`, `cd`, `cat`, `whoami`, `ps` (si disponible), `exit`. Les images minimales ne contiennent pas forcément Bash ou les outils habituels.
+Méthode : vérifier `ps -a`, lire les logs, inspecter les ports et la configuration, puis vérifier le processus et le réseau. `Ctrl+C` quitte le suivi des logs sans arrêter le conteneur.
+
+## 5. Réseaux et configuration
+
+	docker network ls
+	docker network create demo-network
+	docker run -d --name web --network demo-network nginx:alpine
+	docker run --rm --network demo-network alpine wget -qO- http://web
+	docker network inspect demo-network
+	docker network connect demo-network CONTENEUR
+	docker network disconnect demo-network CONTENEUR
+	docker rm -f web
+	docker network rm demo-network
+
+Sur un bridge personnalisé, les conteneurs peuvent se joindre par leur nom. `localhost` désigne l'environnement depuis lequel la requête est effectuée. Il n'est pas nécessaire de publier un port pour une communication entre conteneurs du même réseau.
+
+	docker run --rm -e MESSAGE="Bonjour Docker" alpine printenv MESSAGE
+
+## 6. Dockerfile : de la recette à l'image
+
+Un Dockerfile décrit la construction et la configuration d'une image. `docker build` construit l'image ; `docker run` crée et démarre un conteneur à partir de celle-ci. Une image peut servir à plusieurs conteneurs indépendants.
+
+### Exemple minimal Nginx
+
+	dockerfile
+	FROM nginx:alpine
+	COPY index.html /usr/share/nginx/html/index.html
+
+### Exemple Node.js (avec package-lock.json et script start)
+
+	dockerfile
+	FROM node:22-slim
+	WORKDIR /app
+	COPY package*.json ./
+	RUN npm ci
+	COPY . .
+	EXPOSE 3000
+	CMD ["npm", "start"]
+
+
+- FROM 			-> Image de base
+- WORKDIR 		-> Répertoire de travail
+- COPY 			-> Copie depuis le contexte de build
+- RUN 			-> Commande exécutée pendant le build
+- CMD 			-> Commande ou arguments par défaut au démarrage
+- ENTRYPOINT 	-> Exécutable principal configurable
+- EXPOSE 		-> Métadonnée du port, sans publication automatique
+- ENV 			-> Variable intégrée à la configuration de l'image
+- ARG 			-> Paramètre de build, pas une variable runtime automatique
+- USER 			-> Utilisateur utilisé pour les instructions suivantes et l'exécution
+
+### Build et exécution
+
+	docker build -t mon-api:1.0 .
+	docker run -d --name api -p 127.0.0.1:3000:3000 mon-api:1.0
+	docker logs api
+
+Le point final est le contexte de construction. Un Dockerfile ne peut normalement copier que les fichiers accessibles dans ce contexte. Le serveur doit écouter sur `0.0.0.0` dans le conteneur pour être accessible via un port publié.
+
+### Cache et .dockerignore
+
+Copier les fichiers de dépendances avant le code permet de réutiliser le cache de `npm ci` lorsque seul le code change. Les dépendances doivent être verrouillées avec un lockfile pour utiliser `npm ci`.
+Exemple de `.dockerignore` à placer dans le contexte :
+
+	node_modules
+	.git
+	.angular
+	dist
+	coverage
+	.env
+	.env.*
+
+Ne jamais intégrer de véritables secrets dans une image, y compris via ARG ou ENV.
+
+### Modifier et reconstruire
+
+	docker build -t mon-api:1.1 .
+	docker rm -f api
+	docker run -d --name api -p 127.0.0.1:3000:3000 mon-api:1.1
+
+Reconstruire une image ne modifie pas les conteneurs existants : il faut les recréer.
+
+## 7. Distribution (complément)
+
+	docker save -o mon-api.tar mon-api:1.1
+	docker load -i mon-api.tar
+
+Registry local de démonstration, sans compte Docker Hub :
+
+	docker run -d --name registry -p 127.0.0.1:5000:5000 registry:2
+	docker tag mon-api:1.1 localhost:5000/mon-api:1.1
+	docker push localhost:5000/mon-api:1.1
+	docker pull localhost:5000/mon-api:1.1
+	docker rm -f -v registry
+
+Un registry professionnel nécessite notamment authentification, TLS et stockage persistant. 
+Les images publiques sont accessibles sans compte sous réserve des limites du registre.
+
+## 8. Points de vigilance
+
+- Un port hôte ne peut pas être utilisé deux fois sur la même adresse.
+- Un conteneur actif n'est pas forcément un service fonctionnel.
+- Les variables et ports d'un conteneur se configurent à sa création ; recréer le conteneur pour les modifier.
+- Ne pas utiliser `docker system prune -a` sans comprendre ce qui sera supprimé.
+- Pour le TP Angular/Node/PostgreSQL : le navigateur utilise `localhost:3000`, le backend utilise `db:5432` sur le réseau Docker.
+
+Projet de formation : https://github.com/titoms/docker-training
+Documentation : https://docs.docker.com/reference/cli/docker/ et https://docs.docker.com/reference/dockerfile/

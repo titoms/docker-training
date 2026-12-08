@@ -1,0 +1,41 @@
+# TP 1 - Découverte et manipulation de conteneurs
+
+## Partie 1 - Images et conteneurs
+
+1. Recherchez l'image officielle `httpd` (Apache) sur Docker Hub.
+2. Téléchargez cette image sur votre machine.
+3. Affichez la liste de vos images locales.
+4. Démarrez deux conteneurs nommés `apache1` et `apache2`, en arrière-plan.
+5. Rendez le premier accessible sur le port 8081 et le second sur le port 8082.
+6. Vérifiez leur fonctionnement depuis votre navigateur.
+
+## Partie 2 - Inspection et manipulation
+
+1. Affichez les conteneurs en cours d'exécution.
+2. Consultez les logs du premier conteneur.
+3. Inspectez sa configuration.
+4. Affichez sa consommation de ressources.
+5. Ouvrez un terminal à l'intérieur du conteneur.
+6. Identifiez la distribution Linux utilisée.
+7. Recherchez le fichier index.html servi par Apache. Il se trouve dans `/usr/local/apache2/htdocs/`.
+8. Modifiez le contenu de cette page pour afficher « Mon premier serveur Apache ».
+9. Actualisez les deux serveurs dans votre navigateur.
+
+## Partie 3 - Cycle de vie
+
+1. Arrêtez le premier conteneur.
+2. Affichez les conteneurs actifs, puis tous les conteneurs.
+3. Redémarrez le premier conteneur.
+4. Vérifiez si votre modification est toujours présente.
+5. Supprimez le premier conteneur et recréez-le à partir de la même image.
+6. Vérifiez de nouveau le contenu de la page.
+
+## Bonus
+
+- Copiez un fichier HTML créé depuis VS Code vers le deuxième conteneur.
+- Identifiez les processus en cours d'exécution dans un conteneur.
+- Essayez de créer un troisième conteneur utilisant un port déjà occupé. Expliquez l'erreur.
+
+## Nettoyage
+
+Supprimez les conteneurs créés pendant le TP, mais conservez les images.
