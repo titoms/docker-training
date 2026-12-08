@@ -1,0 +1,10 @@
+FROM node:22-slim AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+# A partir d'ici, ce dockerfile diffère de celui de Dev
+RUN npm run build
+FROM nginx:alpine
+COPY --from=builder /app/dist/frontend/browser /usr/share/nginx/html
+EXPOSE 80
