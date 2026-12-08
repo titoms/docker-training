@@ -1,0 +1,25 @@
+<!-- Équivalent Linux (Microsoft.Build.Sql) du .sqlproj SSDT, qui ne compile qu'avec MSBuild Windows.
+     Remplace db_ff3e/db_fond_de_formation.sqlproj dans l'image uniquement. -->
+<Project Sdk="Microsoft.Build.Sql/1.0.0">
+  <PropertyGroup>
+    <Name>db_fond_de_formation</Name>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.Sql130DatabaseSchemaProvider</DSP>
+    <ModelCollation>1033, CI</ModelCollation>
+    <SqlServerVerification>False</SqlServerVerification>
+  </PropertyGroup>
+  <ItemGroup>
+    <Build Remove="Scripts\**" />
+    <Build Remove="Security\conn_ff3e.sql" />
+    <PostDeploy Include="Scripts\Script.PostDeployment.sql" />
+    <None Include="Scripts\PostDeploy.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <ArtifactReference Include="Serveur_sql.dacpac">
+      <SuppressMissingDependenciesErrors>True</SuppressMissingDependenciesErrors>
+      <DatabaseSqlCmdVariable>Serveur_sql</DatabaseSqlCmdVariable>
+    </ArtifactReference>
+    <SqlCmdVariable Include="Serveur_sql">
+      <DefaultValue>Serveur_sql</DefaultValue>
+    </SqlCmdVariable>
+  </ItemGroup>
+</Project>

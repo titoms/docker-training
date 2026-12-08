@@ -1,0 +1,75 @@
+services:
+
+  front_cycle:
+    build: ./ff_cycle_front/ff_cycle_front
+    command: npx ng serve --host 0.0.0.0 --ssl=false --configuration=development --poll=2000
+    ports:
+      - "4200:4200"
+    volumes:
+        # Sert pour le hotreload
+      - ./ff_cycle_front/ff_cycle_front/src:/app/src
+      - ./docker/front-configs.json:/app/src/assets/configs.json:ro
+    depends_on:
+      - api_fond_formation
+    networks:
+      - front
+
+  api_fond_formation:
+    build:
+      context: ./api_fonds_formation
+      args:
+        NUGET_FEED_URL: ${NUGET_FEED_URL:?NUGET_FEED_URL doit être défini dans .env}
+      secrets:
+        - nuget_pat
+    ports:
+      - "${API_PORT:-8000}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__FondsConnection: "Server=db_fond_formation,1433;Database=db_fond_de_formation;User ID=conn_ff3e;Password=${CONN_FF3E_PASSWORD};TrustServerCertificate=true"
+      ElasticApm__Enabled: "false"
+      Elasticsearch__Enabled: "false"
+      GedConfiguration__Url: "http://mock_services:3000/ged/"
+      ApiOnline__Url: "http://mock_services:3000/online/"
+    depends_on:
+      db_fond_formation:
+        condition: service_healthy
+      mock_services:
+        condition: service_healthy
+    networks:
+      - front
+      - back
+
+  mock_services:
+    build: ./mock-services
+    networks:
+      - back
+
+  db_fond_formation:
+    build: ./db_fond_de_formation
+    ports:
+      - "${DB_PORT:-14330}:1433"
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
+      CONN_FF3E_PASSWORD: ${CONN_FF3E_PASSWORD}
+      SEED_DEV_DATA: "true"
+    volumes:
+      - db_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/db-ready && /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -d db_fond_de_formation -Q 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      start_period: 90s
+      retries: 10
+    networks:
+      - back
+
+networks:
+  front:
+  back:
+
+volumes:
+  db_data:
+
+secrets:
+  nuget_pat:
+    environment: nuget_pat

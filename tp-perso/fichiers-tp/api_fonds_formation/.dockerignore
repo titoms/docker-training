@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/.claude/
+**/*.user
+**/*.suo
+**/appsettings.*.json
+**/launchSettings.json
+**/Dockerfile*
+**/.dockerignore
+.git/
+.gitignore
+architecture/
+build/
+README.md

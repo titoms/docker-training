@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/*.dbmdl
+.git/
+.gitignore
+.gitattributes
+azure-pipelines.yml
+Dockerfile
+.dockerignore
