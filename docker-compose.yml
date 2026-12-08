@@ -1,0 +1,30 @@
+services:
+  frontend:
+    build: ./frontend 
+    container_name: frontend
+    ports:
+      - "4200:4200"
+
+  api:
+    build: ./backend
+    container_name: api
+    ports : 
+      - "3000:3000"
+    environment:
+      STORAGE: postgres
+      DATABASE_URL: postgres://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+    depends_on:
+      - db
+
+  db:
+    image: postgres:17
+    container_name: db
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
