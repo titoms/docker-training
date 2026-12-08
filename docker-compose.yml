@@ -1,0 +1,27 @@
+services:
+  frontend:
+    build: ./frontend #Avec quelle config build le service? (La ou se trouve le Dockerfile correspondant)
+    ports:
+      - "4200:4200"
+
+  api:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      STORAGE: postgres
+      DATABASE_URL: postgres://postgres:postgres@db:5432/workshop
+    depends_on:
+      - db
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: workshop
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
